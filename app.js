@@ -200,16 +200,22 @@ function renderLegend() {
   // 실제 일정이 있는 종류만 칩으로
   const present = new Set(EVENTS.map(e => e.type));
   const list = Object.entries(TYPES).filter(([k]) => !present.size || present.has(k));
-  // 맨 앞 "전체"는 항상 자리를 지켜서 칩이 밀리지 않게. 다 보이는 중이면 눌린 상태, 숨긴 게 있으면 눌러서 되돌리기
-  // "전체"는 고정, 나머지 칩만 가로 스크롤. 다시 그릴 때 스크롤 위치 유지
+  // "전체"는 왼쪽 고정, 나머지 칩만 가로 스크롤(다시 그릴 때 스크롤 위치 유지).
+  // 전체: 다 보이는 중이면 눌린 상태 → 누르면 전부 끄기 / 하나라도 꺼져 있으면 → 누르면 전부 켜기
+  const allOff = list.every(([k]) => HIDE.has(k));
   const x = $("#legend .lg-scroll")?.scrollLeft || 0;
   $("#legend").innerHTML = `<button type="button" class="lg-all" aria-pressed="${!HIDE.size}">전체</button><span class="lg-sep" aria-hidden="true"></span><div class="lg-scroll">` +
     list.map(([k, T]) => `<button type="button" data-k="${k}" class="${T.kind === "app" ? "" : "t-" + T.cls}" aria-pressed="${!HIDE.has(k)}">${T.kind === "app" ? APP_ICON[k] || "" : ""}${T.label}</button>`).join("") + `</div>`;
   $("#legend .lg-scroll").scrollLeft = x;
+  $("#lgHint").hidden = !allOff;
 }
 $("#legend").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.classList.contains("lg-all")) HIDE.clear();
+  if (b.classList.contains("lg-all")) {
+    const keys = Object.keys(TYPES).filter(k => EVENTS.some(e => e.type === k));
+    if (HIDE.size) HIDE.clear(); else keys.forEach(k => HIDE.add(k));
+    track(`필터 · 범례 · 전체 ${HIDE.size ? "끄기" : "켜기"}`);
+  }
   else { const k = b.dataset.k; HIDE.has(k) ? HIDE.delete(k) : HIDE.add(k); track(`필터 · 범례 · ${TYPES[k].label} ${HIDE.has(k) ? "숨김" : "표시"}`); }
   store.set("pjm-hide", [...HIDE].join(","));
   renderLegend(); renderCal(); if (HITS) renderQres();

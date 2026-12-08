@@ -121,6 +121,7 @@ main{padding-block:20px 32px}
 .legend .lg-scroll{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .legend .lg-scroll::-webkit-scrollbar{display:none}
 .legend .lg-all{flex:none;margin-bottom:2px}
+.lg-hint{margin:-6px 0 12px;font-size:12px;color:var(--muted)}
 .legend .lg-sep{flex:none;width:1px;align-self:stretch;margin:3px 0 5px;background:var(--line)}
 .legend button{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:11.5px;color:var(--fg);background:none;border:1px solid var(--line);padding:3px 8px;cursor:pointer;white-space:nowrap}
 .legend button .app{width:13px;height:13px}
@@ -330,6 +331,7 @@ main{padding-block:20px 32px}
       </div>
     </div>
     <div class="legend" id="legend" role="group" aria-label="종류별로 숨기기"></div>
+    <p class="lg-hint" id="lgHint" hidden>모두 숨겼어요. 보고 싶은 종류를 눌러 켜세요.</p>
     <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -393,6 +395,6 @@ main{padding-block:20px 32px}
     <div class="sheet-body" id="sheetBody"></div>
   </div>
 </div>
-<script src="app.js?v=20261208-b4"></script>
+<script src="app.js?v=20261208-b5"></script>
 </body>
 </html>
