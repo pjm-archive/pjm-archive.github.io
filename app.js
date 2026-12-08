@@ -197,10 +197,11 @@ const store = {
 // 범례 항목을 누르면 그 종류를 달력·날짜 카드에서 숨긴다. 여러 개 동시에 가능, 선택은 브라우저에 기억.
 let HIDE = new Set(store.get("pjm-hide", "").split(",").filter(k => TYPES[k]));
 function renderLegend() {
-  // 실제 일정이 있는 종류만 칩으로. 숨긴 게 있으면 맨 앞에 "n개 숨김 · 모두 보기"
+  // 실제 일정이 있는 종류만 칩으로
   const present = new Set(EVENTS.map(e => e.type));
   const list = Object.entries(TYPES).filter(([k]) => !present.size || present.has(k));
-  $("#legend").innerHTML = (HIDE.size ? `<button type="button" class="lg-all">${HIDE.size}개 숨김 · 모두 보기</button>` : "") +
+  // 맨 앞 "전체"는 항상 자리를 지켜서 칩이 밀리지 않게. 다 보이는 중이면 눌린 상태, 숨긴 게 있으면 눌러서 되돌리기
+  $("#legend").innerHTML = `<button type="button" class="lg-all" aria-pressed="${!HIDE.size}">전체</button>` +
     list.map(([k, T]) => `<button type="button" data-k="${k}" class="${T.kind === "app" ? "" : "t-" + T.cls}" aria-pressed="${!HIDE.has(k)}">${T.kind === "app" ? APP_ICON[k] || "" : ""}${T.label}</button>`).join("");
 }
 $("#legend").addEventListener("click", e => {
