@@ -16,12 +16,12 @@ const TYPES = {
   muin:      { label: "무대인사",  chip: "무인",   cls: "muin" },
   book:      { label: "북토크",   chip: "북토크", cls: "book" },
   tv:        { label: "방송",     chip: "방송",   cls: "tv" },
-  concert:   { label: "콘서트",   chip: "콘서트", cls: "etc" },
+  talk:      { label: "토크",     chip: "토크",   cls: "etc" },
   release:   { label: "개봉",     chip: "개봉",   cls: "rel" },
   fancafe:   { label: "팬카페",   kind: "app" },
   blog:      { label: "블로그",   kind: "app" }
 };
-const TYPE_BY_LABEL = { "유튜브":"youtube", "인스타그램":"instagram", "GV":"gv", "무대인사":"muin", "북토크":"book", "방송":"tv", "콘서트":"concert", "팬카페":"fancafe", "블로그":"blog", "개봉":"release" };
+const TYPE_BY_LABEL = { "유튜브":"youtube", "인스타그램":"instagram", "GV":"gv", "무대인사":"muin", "북토크":"book", "방송":"tv", "토크":"talk", "팬카페":"fancafe", "블로그":"blog", "개봉":"release" };
 const PLATFORM_BY_LABEL = { "X":"x", "인스타그램":"instagram", "유튜브":"youtube", "네이버 카페":"cafe", "네이버 블로그":"blog", "오디오":"audio", "기사":"news" };
 const PLATFORM_LABEL = { x:"X", instagram:"인스타그램", youtube:"유튜브", cafe:"네이버 카페", blog:"네이버 블로그", audio:"오디오", news:"기사" };
 const CAT_EMOJI = { "아우터":"🧥", "상의":"👕", "하의":"👖", "신발":"👟", "잡화":"👜", "기타":"✨" };
