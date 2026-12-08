@@ -10,17 +10,17 @@
 /* Layout: single mobile column, fixed top tab bar, hairline-ruled calendar grid, bottom-sheet popup with 1-depth navigation */
 :root{
   --bg:#ffffff; --fg:#111111; --muted:#777a7d; --line:#d9dadb; --line-strong:#111111; --soft:#f4f4f5;
-  --c-gv:#2f5d8a; --c-muin:#8a3b3b; --c-book:#3f6b45; --c-tv:#7a5a1f;
+  --c-gv:#2f5d8a; --c-ad:#7a4a8c; --c-muin:#8a3b3b; --c-book:#3f6b45; --c-tv:#7a5a1f;
   --scrim:rgba(0,0,0,.35);
   --sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e0e0f; --fg:#f2f2f2; --muted:#8d9094; --line:#2c2d2f; --line-strong:#f2f2f2; --soft:#18191a;
-  --c-gv:#7fa9d4; --c-muin:#d68a8a; --c-book:#8fbf95; --c-tv:#d3b06c; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
+  --c-gv:#7fa9d4; --c-ad:#c39ad6; --c-muin:#d68a8a; --c-book:#8fbf95; --c-tv:#d3b06c; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e0e0f; --fg:#f2f2f2; --muted:#8d9094; --line:#2c2d2f; --line-strong:#f2f2f2; --soft:#18191a;
-  --c-gv:#7fa9d4; --c-muin:#d68a8a; --c-book:#8fbf95; --c-tv:#d3b06c; --scrim:rgba(0,0,0,.6); color-scheme:dark}
+  --c-gv:#7fa9d4; --c-ad:#c39ad6; --c-muin:#d68a8a; --c-book:#8fbf95; --c-tv:#d3b06c; --scrim:rgba(0,0,0,.6); color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -112,14 +112,17 @@ main{padding-block:20px 32px}
 .day.has:hover{background:var(--soft)}
 .marks{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
 .chip{display:inline-block;font-size:9.5px;line-height:1;padding:3px 4px;border:1px solid currentColor;border-radius:2px;white-space:nowrap;font-weight:500;letter-spacing:-.02em}
-.chip.etc{color:var(--muted)} .chip.gv{color:var(--c-gv)} .chip.muin{color:var(--c-muin)} .chip.book{color:var(--c-book)} .chip.tv{color:var(--c-tv)} .chip.rel{color:var(--fg)}
+.chip.etc{color:var(--muted)} .chip.gv{color:var(--c-gv)} .chip.muin{color:var(--c-muin)} .chip.book{color:var(--c-book)} .chip.tv{color:var(--c-tv)} .chip.rel{color:var(--fg)} .chip.ad{color:var(--c-ad)}
 .app{width:18px;height:18px;display:block}
 .more{font-family:var(--mono);font-size:9px;color:var(--muted)}
 .mk{position:relative;display:inline-flex}
 .mk b{position:absolute;top:-5px;right:-8px;min-width:13px;height:13px;padding:0 3px;border-radius:7px;background:var(--fg);color:var(--bg);font-family:var(--mono);font-size:8.5px;font-weight:500;line-height:13px;text-align:center;font-variant-numeric:tabular-nums}
 
 .legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:16px;align-items:center;font-size:11px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11px;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer}
+.legend button[aria-pressed="false"]{opacity:.35;text-decoration:line-through}
+.legend .lg-all{color:var(--fg);text-decoration:underline;text-underline-offset:2px}
+.legend-hint{font-size:10.5px;color:var(--muted);margin:14px 0 -8px}
 
 /* items list */
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong)}
@@ -327,6 +330,7 @@ main{padding-block:20px 32px}
     </div>
     <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="grid" id="grid"></div>
+    <p class="legend-hint">눌러서 숨기기 · 여러 개 선택 가능</p>
     <div class="legend" id="legend"></div>
   </section>
 
@@ -389,6 +393,6 @@ main{padding-block:20px 32px}
     <div class="sheet-body" id="sheetBody"></div>
   </div>
 </div>
-<script src="app.js?v=20261208-t1"></script>
+<script src="app.js?v=20261208-f1"></script>
 </body>
 </html>

@@ -17,11 +17,12 @@ const TYPES = {
   book:      { label: "북토크",   chip: "북토크", cls: "book" },
   tv:        { label: "방송",     chip: "방송",   cls: "tv" },
   talk:      { label: "토크",     chip: "토크",   cls: "etc" },
+  ad:        { label: "광고",     chip: "광고",   cls: "ad" },
   release:   { label: "개봉",     chip: "개봉",   cls: "rel" },
   fancafe:   { label: "팬카페",   kind: "app" },
   blog:      { label: "블로그",   kind: "app" }
 };
-const TYPE_BY_LABEL = { "유튜브":"youtube", "인스타그램":"instagram", "GV":"gv", "무대인사":"muin", "북토크":"book", "방송":"tv", "토크":"talk", "팬카페":"fancafe", "블로그":"blog", "개봉":"release" };
+const TYPE_BY_LABEL = { "유튜브":"youtube", "인스타그램":"instagram", "GV":"gv", "무대인사":"muin", "북토크":"book", "방송":"tv", "토크":"talk", "광고":"ad", "팬카페":"fancafe", "블로그":"blog", "개봉":"release" };
 const PLATFORM_BY_LABEL = { "X":"x", "인스타그램":"instagram", "유튜브":"youtube", "네이버 카페":"cafe", "네이버 블로그":"blog", "오디오":"audio", "기사":"news" };
 const PLATFORM_LABEL = { x:"X", instagram:"인스타그램", youtube:"유튜브", cafe:"네이버 카페", blog:"네이버 블로그", audio:"오디오", news:"기사" };
 const CAT_EMOJI = { "아우터":"🧥", "상의":"👕", "하의":"👖", "신발":"👟", "잡화":"👜", "기타":"✨" };
@@ -128,11 +129,13 @@ $("#next").onclick = () => stepMonth(1);
 /* ---------- 일정 검색 ---------- */
 // 검색하면 달력에 걸린 일정만 남긴다. 달 이동·날짜 카드·카드 넘기기도 결과 안에서만.
 let query = "", HITS = null;   // HITS: 걸린 행사ID Set (검색 안 하면 null)
-const dayEvents = date => (byDate[date] || []).filter(e => !HITS || HITS.has(e.id));
+// 검색 결과와 범례 필터(숨긴 종류)를 함께 적용
+const visible = e => (!HITS || HITS.has(e.id)) && !HIDE.has(e.type);
+const dayEvents = date => (byDate[date] || []).filter(visible);
 const curYm = () => `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}`;
 const setCur = m => { cur = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1); };
-const hitDates = () => [...new Set(EVENTS.filter(e => HITS.has(e.id)).map(e => e.date))].sort();
-const hitMonths = () => { const c = {}; EVENTS.forEach(e => { if (HITS.has(e.id)) { const m = e.date.slice(0, 7); c[m] = (c[m] || 0) + 1; } }); return c; };
+const hitDates = () => [...new Set(EVENTS.filter(visible).map(e => e.date))].sort();
+const hitMonths = () => { const c = {}; EVENTS.forEach(e => { if (visible(e)) { const m = e.date.slice(0, 7); c[m] = (c[m] || 0) + 1; } }); return c; };
 function stepMonth(dir) {
   if (!HITS) { cur.setMonth(cur.getMonth() + dir); renderCal(); return; }
   const ms = Object.keys(hitMonths()).sort(), now = curYm();
@@ -165,7 +168,7 @@ function renderQres() {
   const c = hitMonths(), ms = Object.keys(c).sort(), now = curYm();
   if (!ms.length) { box.innerHTML = `<p class="qsum">검색 결과가 없어요</p>`; return; }
   const y = String(TODAY.getFullYear());
-  box.innerHTML = `<p class="qsum">검색 결과 <b>${HITS.size}</b>건${ms.length > 1 ? ` · ${ms.length}개월` : ""}</p>` +
+  box.innerHTML = `<p class="qsum">검색 결과 <b>${EVENTS.filter(visible).length}</b>건${ms.length > 1 ? ` · ${ms.length}개월` : ""}</p>` +
     `<div class="cats" role="group" aria-label="결과가 있는 달">${ms.map(m => `<button class="bf" data-m="${m}" aria-pressed="${m === now}">${m.slice(0, 4) === y ? `${+m.slice(5)}월` : `${m.slice(2, 4)}.${m.slice(5)}`}<span>· ${c[m]}건</span></button>`).join("")}</div>`;
   box.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -184,13 +187,29 @@ $("#qForm").addEventListener("submit", e => { e.preventDefault(); query = $("#q"
 $("#q").addEventListener("keydown", e => { if (e.key === "Escape") clearQuery(); });
 function clearQuery() { $("#q").value = query = ""; applyQuery(false); }
 $("#qClear").addEventListener("click", () => { clearQuery(); $("#q").focus(); });
-$("#legend").innerHTML = Object.entries(TYPES).map(([k, T]) => `<span>${mark(k)}${T.label}</span>`).join("");
 
 /* ---------- 아이템 목록 ---------- */
 const store = {
   get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
+/* ---------- 범례 = 달력 필터 ---------- */
+// 범례 항목을 누르면 그 종류를 달력·날짜 카드에서 숨긴다. 여러 개 동시에 가능, 선택은 브라우저에 기억.
+let HIDE = new Set(store.get("pjm-hide", "").split(",").filter(k => TYPES[k]));
+function renderLegend() {
+  $("#legend").innerHTML = Object.entries(TYPES).map(([k, T]) =>
+    `<button type="button" data-k="${k}" aria-pressed="${!HIDE.has(k)}">${mark(k)}${T.label}</button>`).join("") +
+    (HIDE.size ? `<button type="button" class="lg-all">모두 보기</button>` : "");
+}
+$("#legend").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.classList.contains("lg-all")) HIDE.clear();
+  else { const k = b.dataset.k; HIDE.has(k) ? HIDE.delete(k) : HIDE.add(k); track(`필터 · 범례 · ${TYPES[k].label} ${HIDE.has(k) ? "숨김" : "표시"}`); }
+  store.set("pjm-hide", [...HIDE].join(","));
+  renderLegend(); renderCal(); if (HITS) renderQres();
+});
+renderLegend();
+
 let brandFilter = store.get("pjm-brand", "");
 let sortDir = store.get("pjm-sort", "desc");            // desc 최근 착용순 · asc 오래된순 · most 많이 입은 순
 if (!["desc", "asc", "most"].includes(sortDir)) sortDir = "desc";
@@ -426,7 +445,7 @@ const byDateId = (a, b) => evById[a].date.localeCompare(evById[b].date) || a.loc
 const hasContent = id => !!(SOURCES[id]?.length || ITEMS[id]?.length);   // 볼 게 있는 일정만 상세 카드로
 const contentIds = () => EVENTS.filter(e => hasContent(e.id)).map(e => e.id).sort(byDateId);
 function navList(view) {
-  if (view.v === "day") return HITS ? hitDates() : Object.keys(byDate).sort();
+  if (view.v === "day") return hitDates();
   if (view.v === "event") return view.scope || contentIds();
   return view.scope ? view.scope.filter(k => GROUPS[k]) : Object.keys(GROUPS).sort(byLatest);
 }
