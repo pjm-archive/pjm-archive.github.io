@@ -201,8 +201,11 @@ function renderLegend() {
   const present = new Set(EVENTS.map(e => e.type));
   const list = Object.entries(TYPES).filter(([k]) => !present.size || present.has(k));
   // 맨 앞 "전체"는 항상 자리를 지켜서 칩이 밀리지 않게. 다 보이는 중이면 눌린 상태, 숨긴 게 있으면 눌러서 되돌리기
-  $("#legend").innerHTML = `<button type="button" class="lg-all" aria-pressed="${!HIDE.size}">전체</button>` +
-    list.map(([k, T]) => `<button type="button" data-k="${k}" class="${T.kind === "app" ? "" : "t-" + T.cls}" aria-pressed="${!HIDE.has(k)}">${T.kind === "app" ? APP_ICON[k] || "" : ""}${T.label}</button>`).join("");
+  // "전체"는 고정, 나머지 칩만 가로 스크롤. 다시 그릴 때 스크롤 위치 유지
+  const x = $("#legend .lg-scroll")?.scrollLeft || 0;
+  $("#legend").innerHTML = `<button type="button" class="lg-all" aria-pressed="${!HIDE.size}">전체</button><span class="lg-sep" aria-hidden="true"></span><div class="lg-scroll">` +
+    list.map(([k, T]) => `<button type="button" data-k="${k}" class="${T.kind === "app" ? "" : "t-" + T.cls}" aria-pressed="${!HIDE.has(k)}">${T.kind === "app" ? APP_ICON[k] || "" : ""}${T.label}</button>`).join("") + `</div>`;
+  $("#legend .lg-scroll").scrollLeft = x;
 }
 $("#legend").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
