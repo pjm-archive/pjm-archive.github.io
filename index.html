@@ -60,7 +60,7 @@ main{padding-block:20px 32px}
 
 /* calendar */
 .upnext{max-width:100%;min-width:0;display:flex;align-items:center;gap:7px;padding:0;text-align:left;overflow:hidden;font-size:12px;color:var(--muted)}
-.upnext .dd{flex:none;font-family:var(--mono);font-size:11px;font-weight:500;background:var(--fg);color:var(--bg);padding:1px 5px}
+.upnext .dd{flex:none;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--fg);border:1px solid var(--line-strong);padding:0 4px}
 .upnext.past .dd{background:transparent;color:var(--muted);border:1px solid var(--line);padding:0 4px}
 .upnext .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
 .upnext .tt.roll{animation:rollin .35s ease}
@@ -72,8 +72,11 @@ main{padding-block:20px 32px}
 @media (prefers-reduced-motion:reduce){.upnext .tt{white-space:nowrap}}
 .upnext:hover .tt{text-decoration:underline;text-underline-offset:2px}
 .mleft{display:flex;align-items:center;gap:10px}
-.randbtn{flex:none;border:1px solid var(--line);padding:3px 7px;font-size:11px;white-space:nowrap;color:var(--muted)}
-.randbtn:hover{border-color:var(--fg);color:var(--fg)}
+.randbtn{flex:none;border:0;padding:2px 4px;font-size:18px;line-height:1}
+.randbtn .die{display:inline-block}
+.randbtn.rolling .die{animation:roll .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes roll{0%{transform:rotate(0) scale(1)}40%{transform:rotate(300deg) scale(1.2)}100%{transform:rotate(720deg) scale(1)}}
+.randbtn:hover .die{transform:rotate(-12deg)}
 .soon{margin:14px 0 0;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .soon b{font-family:var(--mono);font-size:12px;background:var(--fg);color:var(--bg);padding:2px 7px;font-weight:500}
 .randbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:8px 10px;background:var(--soft);font-size:12px;color:var(--muted)}
@@ -316,7 +319,7 @@ main{padding-block:20px 32px}
     </form>
     <div class="qres" id="qRes" hidden></div>
     <div class="cal-head">
-      <div class="mleft"><h2 id="monthLabel"></h2><button class="randbtn" id="randomBtn" aria-label="아무 날 보기: 지난 일정 하나를 랜덤으로 열기">🎲 아무 날</button></div>
+      <div class="mleft"><h2 id="monthLabel"></h2><button class="randbtn" id="randomBtn" aria-label="아무 날 보기: 지난 일정 하나를 랜덤으로 열기" title="아무 날 보기"><span class="die">🎲</span></button></div>
       <div class="arrows">
         <button class="icon-btn" id="prev" aria-label="이전 달"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
         <button class="icon-btn" id="next" aria-label="다음 달"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
@@ -386,6 +389,6 @@ main{padding-block:20px 32px}
     <div class="sheet-body" id="sheetBody"></div>
   </div>
 </div>
-<script src="app.js?v=20261208-b1"></script>
+<script src="app.js?v=20261208-b2"></script>
 </body>
 </html>

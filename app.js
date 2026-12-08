@@ -702,7 +702,15 @@ $("#upnext").addEventListener("click", () => {
   cur = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1); renderCal();
   openDay(d);
 });
-$("#randomBtn").addEventListener("click", () => { track("랜덤 · 아무 날 보기"); openRandom(); });
+// 주사위가 한 바퀴 구른 뒤(0.6초) 일정이 열린다. 동작 줄이기 설정이면 바로 연다.
+$("#randomBtn").addEventListener("click", () => {
+  const b = $("#randomBtn");
+  if (b.classList.contains("rolling")) return;
+  track("랜덤 · 아무 날 보기");
+  if (reduceMotion()) { openRandom(); return; }
+  b.classList.add("rolling");
+  setTimeout(() => { b.classList.remove("rolling"); openRandom(); }, 600);
+});
 
 /* ---------- 부팅 ---------- */
 async function boot() {
