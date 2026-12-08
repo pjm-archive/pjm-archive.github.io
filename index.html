@@ -33,7 +33,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--fg);outline-offset:
 /* header */
 header{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line-strong);padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding-top:var(--hdr,96px)}
-.brand{display:flex;justify-content:space-between;align-items:baseline;padding-block:14px 6px}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-block:14px 8px}
 .brand h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
 .brand h1 a{color:inherit;text-decoration:none}
 .site-foot .credit{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -51,7 +51,6 @@ body{margin:0;padding-top:var(--hdr,96px)}
 .g-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
 .g-dots i.on{background:var(--fg)}
 .g-nav button:disabled{opacity:.2;cursor:default}
-.brand span{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 nav{display:flex;gap:24px}
 nav button{padding-block:8px 10px;font-size:14px;color:var(--muted);border-bottom:1px solid transparent;margin-bottom:-1px}
 nav button[aria-selected="true"]{color:var(--fg);font-weight:500;border-bottom-color:var(--fg)}
@@ -60,24 +59,21 @@ main{padding-block:20px 32px}
 .sample{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em;border:1px solid var(--line);padding:3px 8px;display:inline-block;margin-bottom:16px}
 
 /* calendar */
-.extras{display:flex;gap:8px;align-items:stretch;margin-bottom:16px}
-.upnext{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);padding:9px 10px;text-align:left}
-.upnext{overflow:hidden}
-.upnext .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.upnext .col.roll{animation:rollin .35s ease}
+.upnext{max-width:100%;min-width:0;display:flex;align-items:center;gap:7px;padding:0;text-align:left;overflow:hidden;font-size:12px;color:var(--muted)}
+.upnext .dd{flex:none;font-family:var(--mono);font-size:11px;font-weight:500;background:var(--fg);color:var(--bg);padding:1px 5px}
+.upnext.past .dd{background:transparent;color:var(--muted);border:1px solid var(--line);padding:0 4px}
+.upnext .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.upnext .tt.roll{animation:rollin .35s ease}
 @keyframes rollin{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
-.upnext .lb{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
-.upnext .tt{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .upnext .tt .mq{display:inline-block}
-.upnext .tt.flow{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 14px),transparent)}
+.upnext .tt.flow{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 14px),transparent)}
 .upnext .tt.flow .mq{display:inline-flex;animation:mq var(--dur,10s) linear 1.2s infinite}
 @keyframes mq{to{transform:translateX(var(--dist))}}
-@media (prefers-reduced-motion:reduce){.upnext .tt{white-space:normal}}
-.upnext .dd{font-family:var(--mono);font-size:11.5px;font-weight:500;background:var(--fg);color:var(--bg);padding:2px 6px;white-space:nowrap}
-.upnext.past .dd{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.randbtn{flex:none;border:1px solid var(--line);padding:9px 10px;font-size:12px;white-space:nowrap}
-.randbtn:hover,.upnext:hover{border-color:var(--fg)}
-.extras .upnext[hidden] + .randbtn{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.upnext .tt{white-space:nowrap}}
+.upnext:hover .tt{text-decoration:underline;text-underline-offset:2px}
+.mleft{display:flex;align-items:center;gap:10px}
+.randbtn{flex:none;border:1px solid var(--line);padding:3px 7px;font-size:11px;white-space:nowrap;color:var(--muted)}
+.randbtn:hover{border-color:var(--fg);color:var(--fg)}
 .soon{margin:14px 0 0;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .soon b{font-family:var(--mono);font-size:12px;background:var(--fg);color:var(--bg);padding:2px 7px;font-weight:500}
 .randbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:8px 10px;background:var(--soft);font-size:12px;color:var(--muted)}
@@ -118,11 +114,13 @@ main{padding-block:20px 32px}
 .mk{position:relative;display:inline-flex}
 .mk b{position:absolute;top:-5px;right:-8px;min-width:13px;height:13px;padding:0 3px;border-radius:7px;background:var(--fg);color:var(--bg);font-family:var(--mono);font-size:8.5px;font-weight:500;line-height:13px;text-align:center;font-variant-numeric:tabular-nums}
 
-.legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:16px;align-items:center;font-size:11px;color:var(--muted)}
-.legend button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11px;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer}
-.legend button[aria-pressed="false"]{opacity:.35;text-decoration:line-through}
-.legend .lg-all{color:var(--fg);text-decoration:underline;text-underline-offset:2px}
-.legend-hint{font-size:10.5px;color:var(--muted);margin:14px 0 -8px}
+.legend{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 12px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.legend::-webkit-scrollbar{display:none}
+.legend button{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:11.5px;color:var(--fg);background:none;border:1px solid var(--line);padding:3px 8px;cursor:pointer;white-space:nowrap}
+.legend button .app{width:13px;height:13px}
+.legend .t-gv{color:var(--c-gv)} .legend .t-muin{color:var(--c-muin)} .legend .t-book{color:var(--c-book)} .legend .t-tv{color:var(--c-tv)} .legend .t-ad{color:var(--c-ad)} .legend .t-etc{color:var(--muted)}
+.legend button[aria-pressed="false"]{opacity:.4;text-decoration:line-through;border-style:dashed}
+.legend .lg-all{border:0;padding-inline:2px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 
 /* items list */
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong)}
@@ -299,7 +297,7 @@ main{padding-block:20px 32px}
 <body>
 <header>
   <div class="wrap">
-    <div class="brand"><h1><a href="./" id="homeLink">박정민 스케줄 아카이브</a></h1><span>Fan archive</span></div>
+    <div class="brand"><h1><a href="./" id="homeLink">박정민 스케줄 아카이브</a></h1><button class="upnext" id="upnext" hidden></button></div>
     <nav role="tablist">
       <button role="tab" id="tab-cal" aria-selected="true" data-view="cal">일정</button>
       <button role="tab" id="tab-items" aria-selected="false" data-view="items">아이템정보</button>
@@ -311,10 +309,6 @@ main{padding-block:20px 32px}
   <div class="status" id="status">불러오는 중…</div>
 
   <section id="view-cal">
-    <div class="extras">
-      <button class="upnext" id="upnext" hidden></button>
-      <button class="randbtn" id="randomBtn" aria-label="아무 날 보기: 지난 일정 하나를 랜덤으로 열기">🎲 아무 날 보기</button>
-    </div>
     <form class="qbox" id="qForm" role="search" action="#">
       <svg class="qi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
       <input id="q" type="search" placeholder="일정 검색 · 르무통, 칼하트, 침착맨" autocomplete="off" enterkeyhint="search" aria-label="일정 검색">
@@ -322,16 +316,15 @@ main{padding-block:20px 32px}
     </form>
     <div class="qres" id="qRes" hidden></div>
     <div class="cal-head">
-      <h2 id="monthLabel"></h2>
+      <div class="mleft"><h2 id="monthLabel"></h2><button class="randbtn" id="randomBtn" aria-label="아무 날 보기: 지난 일정 하나를 랜덤으로 열기">🎲 아무 날</button></div>
       <div class="arrows">
         <button class="icon-btn" id="prev" aria-label="이전 달"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
         <button class="icon-btn" id="next" aria-label="다음 달"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
       </div>
     </div>
+    <div class="legend" id="legend" role="group" aria-label="종류별로 숨기기"></div>
     <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="grid" id="grid"></div>
-    <p class="legend-hint">눌러서 숨기기 · 여러 개 선택 가능</p>
-    <div class="legend" id="legend"></div>
   </section>
 
   <section id="view-items" hidden>
@@ -393,6 +386,6 @@ main{padding-block:20px 32px}
     <div class="sheet-body" id="sheetBody"></div>
   </div>
 </div>
-<script src="app.js?v=20261208-f1"></script>
+<script src="app.js?v=20261208-b1"></script>
 </body>
 </html>

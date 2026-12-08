@@ -197,9 +197,11 @@ const store = {
 // 범례 항목을 누르면 그 종류를 달력·날짜 카드에서 숨긴다. 여러 개 동시에 가능, 선택은 브라우저에 기억.
 let HIDE = new Set(store.get("pjm-hide", "").split(",").filter(k => TYPES[k]));
 function renderLegend() {
-  $("#legend").innerHTML = Object.entries(TYPES).map(([k, T]) =>
-    `<button type="button" data-k="${k}" aria-pressed="${!HIDE.has(k)}">${mark(k)}${T.label}</button>`).join("") +
-    (HIDE.size ? `<button type="button" class="lg-all">모두 보기</button>` : "");
+  // 실제 일정이 있는 종류만 칩으로. 숨긴 게 있으면 맨 앞에 "n개 숨김 · 모두 보기"
+  const present = new Set(EVENTS.map(e => e.type));
+  const list = Object.entries(TYPES).filter(([k]) => !present.size || present.has(k));
+  $("#legend").innerHTML = (HIDE.size ? `<button type="button" class="lg-all">${HIDE.size}개 숨김 · 모두 보기</button>` : "") +
+    list.map(([k, T]) => `<button type="button" data-k="${k}" class="${T.kind === "app" ? "" : "t-" + T.cls}" aria-pressed="${!HIDE.has(k)}">${T.kind === "app" ? APP_ICON[k] || "" : ""}${T.label}</button>`).join("");
 }
 $("#legend").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -661,7 +663,9 @@ function showUp(animate) {
   const sameDay = upList.filter(x => x.date === d).length;
   const extra = rolling ? ` · ${upIdx + 1}/${upList.length}` : (!past && upList.length > 1 ? ` · 외 ${upList.length - 1}건` : (sameDay > 1 ? ` · 외 ${sameDay - 1}건` : ""));
   el.dataset.date = d;
-  el.innerHTML = `<span class="col${animate ? " roll" : ""}"><span class="lb">${past ? "최근 일정" : "다음 일정"} · ${d.slice(5).replace("-", ".")} ${DOW[new Date(d + "T00:00").getDay()]}${extra}</span><span class="tt"><span class="mq">${esc(e.title)}</span></span></span><b class="dd">${badge}</b>`;
+  // 제목 바로 아래 한 줄: [D-3] 행사명 (길면 흐름)
+  el.innerHTML = `<b class="dd">${badge}</b><span class="tt${animate ? " roll" : ""}"><span class="mq">${esc(e.title)}</span></span>`;
+  el.title = `${past ? "최근 일정" : "다음 일정"} · ${fmtDate(d)}${extra}`;
   el.setAttribute("aria-label", `${past ? "최근 일정" : "다음 일정"} ${fmtDate(d)} ${e.title}, ${badge}`);
   requestAnimationFrame(() => {
     const dur = marquee();   // 흐르는 제목이면 한 바퀴 걸리는 시간(초)
@@ -724,7 +728,7 @@ async function boot() {
       cur = new Date(+past.slice(0, 4), +past.slice(5, 7) - 1, 1);
     }
     $("#status").textContent = "";
-    buildGroups(); buildHay(); renderCal(); renderList(); renderUpnext();
+    buildGroups(); buildHay(); renderLegend(); renderCal(); renderList(); renderUpnext();
   } catch (err) {
     $("#status").textContent = "일정 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.";
   }
