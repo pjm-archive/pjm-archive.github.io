@@ -154,4 +154,10 @@ function end() {
   window.scrollTo({ top: 0 });
 }
 
+// 퀴즈에서 아카이브로 넘어간 클릭 기록 (답 확인 화면 / 결과 화면)
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="../#ev="]');
+  if (a) track(`퀴즈 · 아카이브로 이동 (${a.classList.contains("go") ? "문제" : "결과"})`);
+});
+
 boot();
