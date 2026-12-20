@@ -747,6 +747,13 @@ async function boot() {
     }
     $("#status").textContent = "";
     buildGroups(); buildHay(); renderLegend(); renderCal(); renderList(); renderUpnext();
+    // 퀴즈 등 바깥에서 #ev=행사ID 로 들어오면 그 일정 카드를 바로 연다
+    const m = location.hash.match(/^#ev=([\w-]+)$/);
+    if (m && evById[m[1]]) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      const d = evById[m[1]].date; cur = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1); renderCal();
+      hasContent(m[1]) ? openEvent(m[1]) : openDay(d);
+    }
   } catch (err) {
     $("#status").textContent = "일정 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.";
   }
