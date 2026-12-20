@@ -769,3 +769,4 @@ document.addEventListener("click", e => {
     track(`구매 링크 · ${it ? `${it.brand || ""} ${it.name}`.trim() : a.href}`);
   } else track(`원본 링크 · ${a.querySelector("small")?.textContent.split("·")[0].trim() || "기타"}`);
 }, true);
+$("#quizLink")?.addEventListener("click", () => track("푸터 · 착장 퀴즈"));
