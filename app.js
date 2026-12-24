@@ -23,8 +23,8 @@ const TYPES = {
   blog:      { label: "블로그",   kind: "app" }
 };
 const TYPE_BY_LABEL = { "유튜브":"youtube", "인스타그램":"instagram", "GV":"gv", "무대인사":"muin", "북토크":"book", "방송":"tv", "토크":"talk", "광고":"ad", "팬카페":"fancafe", "블로그":"blog", "개봉":"release" };
-const PLATFORM_BY_LABEL = { "X":"x", "인스타그램":"instagram", "유튜브":"youtube", "네이버 카페":"cafe", "네이버 블로그":"blog", "오디오":"audio", "기사":"news" };
-const PLATFORM_LABEL = { x:"X", instagram:"인스타그램", youtube:"유튜브", cafe:"네이버 카페", blog:"네이버 블로그", audio:"오디오", news:"기사" };
+const PLATFORM_BY_LABEL = { "X":"x", "인스타그램":"instagram", "유튜브":"youtube", "네이버 카페":"cafe", "네이버 블로그":"blog", "오디오":"audio", "기사":"news", "웹사이트":"web" };
+const PLATFORM_LABEL = { x:"X", instagram:"인스타그램", youtube:"유튜브", cafe:"네이버 카페", blog:"네이버 블로그", audio:"오디오", news:"기사", web:"웹사이트" };
 const CAT_EMOJI = { "아우터":"🧥", "상의":"👕", "하의":"👖", "신발":"👟", "잡화":"👜", "기타":"✨" };
 
 const APP_ICON = {
@@ -33,6 +33,7 @@ const APP_ICON = {
   x: '<svg class="app" viewBox="0 0 18 18" aria-label="X"><rect x="1.5" y="1.5" width="15" height="15" rx="3.5" fill="#000"/><path d="M5.2 5h2.3l5.3 8H10.5zM12.6 5 5.4 13" stroke="#fff" stroke-width="1.1" fill="none"/></svg>'
 };
 APP_ICON.fancafe = APP_ICON.cafe = '<svg class="app" viewBox="0 0 18 18" aria-label="네이버 카페"><rect x="1.5" y="1.5" width="15" height="15" rx="4" fill="#03c75a"/><path d="M5.5 6.5h6v3.2a3 3 0 0 1-3 3h0a3 3 0 0 1-3-3zM11.5 7.3h.7a1.3 1.3 0 0 1 0 2.6h-.9" stroke="#fff" stroke-width="1.2" fill="none"/></svg>';
+APP_ICON.web = '<svg class="app" viewBox="0 0 18 18" aria-label="웹사이트"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 9h14M9 2c2.2 2 2.2 12 0 14M9 2c-2.2 2-2.2 12 0 14" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
 APP_ICON.blog = '<svg class="app" viewBox="0 0 18 18" aria-label="네이버 블로그"><rect x="1.5" y="1.5" width="15" height="15" rx="4" fill="#03c75a"/><path d="M6.2 4.8v8.4M6.2 9.6a2.6 2.6 0 1 1 0 .01" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 // 사이트가 모르는 종류가 시트에 들어와도 일정이 사라지지 않게 회색 글자 칩으로 표시
 function typeKey(label) {
@@ -413,7 +414,7 @@ const SRC_ORDER = { youtube: 0, instagram: 1, x: 2 };
 const orderSrcs = list => [...list].sort((a, b) => (SRC_ORDER[a.platform] ?? 9) - (SRC_ORDER[b.platform] ?? 9));
 function srcBlock(s, withEmbed = true) {
   const url = safeUrl(s.url); if (!url) return "";
-  const link = `<a class="src" href="${esc(url)}" target="_blank" rel="noopener">${APP_ICON[s.platform] || ""}<span class="who"><b>${s.title ? esc(s.title) : s.platform === "audio" ? "원본 파일 열기" : s.platform === "news" ? "기사 보기" : /instagram\.com\/(s|stories)\//.test(url) ? "스토리 보기" : "원본 게시물 보기"}</b><small>${PLATFORM_LABEL[s.platform] || ""} · ${esc(s.author)}</small></span><svg class="ext" viewBox="0 0 16 16"><path d="M6 3h7v7M13 3 4 12"/></svg></a>`;
+  const link = `<a class="src" href="${esc(url)}" target="_blank" rel="noopener">${APP_ICON[s.platform] || ""}<span class="who"><b>${s.title ? esc(s.title) : s.platform === "audio" ? "원본 파일 열기" : s.platform === "news" ? "기사 보기" : s.platform === "web" ? "페이지 보기" : /instagram\.com\/(s|stories)\//.test(url) ? "스토리 보기" : "원본 게시물 보기"}</b><small>${PLATFORM_LABEL[s.platform] || ""} · ${esc(s.author)}</small></span><svg class="ext" viewBox="0 0 16 16"><path d="M6 3h7v7M13 3 4 12"/></svg></a>`;
   let embed = "";
   if (s.platform === "x") {
     const tw = url.replace(/^https?:\/\/(www\.)?x\.com/, "https://twitter.com").split("?")[0];
