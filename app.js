@@ -293,7 +293,7 @@ let catFilter = store.get("pjm-cat", "");
 const CATS = ["아우터", "상의", "하의", "신발", "잡화", "기타"];
 // 영문으로 저장된 브랜드를 한글로도 찾을 수 있게
 const BRAND_ALIAS = {
-  "carhartt wip": "칼하트", "prada": "프라다", "pilot": "파이롯트 파일럿", "dickies": "디키즈", "espionage": "에스피오나지",
+  "carhartt wip": "칼하트", "wkndrs": "위캔더스", "prada": "프라다", "pilot": "파이롯트 파일럿", "dickies": "디키즈", "espionage": "에스피오나지",
   "nonymousaa": "넌이머스 논이머스", "kodak": "코닥", "seed": "씨드", "ito-ya": "이토야", "blue elephant": "블루엘리펀트",
   "b-side label": "비사이드라벨", "sylian rail": "실리안레일", "the loose company": "더루즈컴퍼니 루즈컴퍼니", "르무통": "le mouton lemouton", "solid homme": "솔리드옴므 솔리드옴무 솔리드", "uniqlo": "유니클로", "polo ralph lauren": "폴로 랄프로렌 랄프 로렌 폴로랄프로렌", "bdns": "빠더너스 모베러웍스 mbws mobetterworks", "nike": "나이키", "another office": "어나더오피스 어나더 오피스", "andersson bell": "앤더슨벨 앤더슨 벨", "discus athletic": "디스커스 애슬레틱 디스커스"
 };
