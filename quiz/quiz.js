@@ -159,7 +159,17 @@ function end() {
 
 // ── 결과 공유: 결과 카드 이미지 + 퀴즈 링크 ──
 const QUIZ_URL = "https://pjm-archive.github.io/quiz/";
-const shareText = (n, total) => `박정민 착장 퀴즈 ${n}/${total} 맞혔어요. 이 옷 언제 입었게?\n${QUIZ_URL}`;
+// 틀린 개수별 [트윗 첫 줄, 카드 속 한 줄]
+const SHARE_TIERS = [
+  ["만점 ㅁㅊ 나 박정민 옷장 관리인인가봐 다들 덤벼", "옷장 관리인 인증 완료"],
+  ["… 하나 틀린 거 진짜 억울함 그건 실수였음", "하나는 실수"],
+  ["과반 넘김 이 정도면 합격 아님?", "과반수 합격"],
+  ["옷 볼 시간이 어딨어 얼굴 보기도 바쁜데 ㅋㅋㅋ", "얼굴 보느라 옷 못 봄"],
+  ["이건 퀴즈가 어려운 거임 출제자 나와", "출제자 나와"],
+  ["옷은 기억 못해도 박정민은 사랑함", "옷은 몰라도 사랑은 함"],
+];
+const tier = (n, total) => SHARE_TIERS[Math.min(total - n, SHARE_TIERS.length - 1)];
+const shareText = (n, total) => { const [t] = tier(n, total); return `${n}/${total}${t.startsWith("…") ? "" : " "}${t}\n박정민 착장 퀴즈 👉 ${QUIZ_URL}`; };
 
 function loadImg(src) {
   return new Promise(res => {
@@ -190,7 +200,7 @@ async function makeCard(n, total) {
   c.font = `500 210px ${MONO}`; const sc = String(n); c.fillText(sc, P - 8, 650);
   const sw = c.measureText(sc).width;
   c.fillStyle = MUTED; c.font = `400 80px ${MONO}`; c.fillText(` / ${total}`, P + sw, 650);
-  c.font = `400 30px ${SANS}`; c.fillText(n === total ? "전부 맞혔어요" : `${total}문제 중 ${n}문제 맞혔어요`, P, 715);
+  c.font = `400 30px ${SANS}`; c.fillStyle = FG; c.font = `500 40px ${SANS}`; c.fillText(tier(n, total)[1], P, 725);
   // 문제별 썸네일
   const gap = 18, cnt = log.length, size = Math.floor((W - P * 2 - gap * (cnt - 1)) / cnt), y0 = 800;
   log.forEach((l, i) => {
