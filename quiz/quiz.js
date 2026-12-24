@@ -147,11 +147,97 @@ function end() {
     <div class="log">${log.map(l => { const e = EV[l.q.answer]; return `<a href="../#ev=${encodeURIComponent(e.id)}" target="_blank" rel="noopener">
       <span class="m ${l.ok ? "ok" : "no"}">${l.ok ? "○" : "×"}</span><img src="${esc(imgSrc(l.q.g.item.img))}" alt="" referrerpolicy="no-referrer">
       <span class="x"><div>${esc(l.q.g.item.name)}</div><div class="s">${fmtDate(e.date)} · ${esc(e.title)}</div></span></a>`; }).join("")}</div>
-    <button class="btn solid" id="again">다시 하기</button>
+    <button class="btn solid" id="share">결과 공유하기</button>
+    <div class="sharebox" id="shareBox" hidden></div>
+    <button class="btn" id="again">다시 하기</button>
     <a class="btn" href="../">아카이브로 가기</a>
   </section>`;
   $("#again").onclick = start;
+  $("#share").onclick = () => shareResult(n, total);
   window.scrollTo({ top: 0 });
+}
+
+// ── 결과 공유: 결과 카드 이미지 + 퀴즈 링크 ──
+const QUIZ_URL = "https://pjm-archive.github.io/quiz/";
+const shareText = (n, total) => `박정민 착장 퀴즈 ${n}/${total} 맞혔어요. 이 옷 언제 입었게?\n${QUIZ_URL}`;
+
+function loadImg(src) {
+  return new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image();
+    if (/^https?:/.test(src)) im.crossOrigin = "anonymous";
+    im.onload = () => res(im); im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+
+async function makeCard(n, total) {
+  const W = 1080, H = 1350, P = 84, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const c = cv.getContext("2d"), SANS = '"IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif', MONO = '"IBM Plex Mono", Menlo, monospace';
+  try { await Promise.all([`600 64px "IBM Plex Sans KR"`, `400 30px "IBM Plex Sans KR"`, `500 40px "IBM Plex Mono"`].map(f => document.fonts.load(f, "박정민 0123"))); } catch (e) {}
+  const imgs = await Promise.all(log.map(l => loadImg(imgSrc(l.q.g.item.img))));
+  const FG = "#111", MUTED = "#777a7d", LINE = "#d9dadb", OK = "#2f6b3f", NO = "#9a3b3b";
+  c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+  c.textBaseline = "alphabetic";
+  // 머리
+  c.fillStyle = FG; c.font = `600 34px ${SANS}`; c.fillText("착장 퀴즈", P, P + 34);
+  c.fillStyle = MUTED; c.font = `400 26px ${SANS}`; c.textAlign = "right"; c.fillText("박정민 스케줄 아카이브", W - P, P + 32); c.textAlign = "left";
+  c.fillStyle = FG; c.fillRect(P, P + 62, W - P * 2, 2);
+  // 질문
+  c.font = `600 66px ${SANS}`; c.fillText("박정민,", P, 300); c.fillText("이 옷 언제 입었게?", P, 390);
+  // 점수
+  c.font = `500 210px ${MONO}`; const sc = String(n); c.fillText(sc, P - 8, 650);
+  const sw = c.measureText(sc).width;
+  c.fillStyle = MUTED; c.font = `400 80px ${MONO}`; c.fillText(` / ${total}`, P + sw, 650);
+  c.font = `400 30px ${SANS}`; c.fillText(n === total ? "전부 맞혔어요" : `${total}문제 중 ${n}문제 맞혔어요`, P, 715);
+  // 문제별 썸네일
+  const gap = 18, cnt = log.length, size = Math.floor((W - P * 2 - gap * (cnt - 1)) / cnt), y0 = 800;
+  log.forEach((l, i) => {
+    const x = P + i * (size + gap), im = imgs[i];
+    c.fillStyle = "#fff"; c.fillRect(x, y0, size, size);
+    if (im) { const r = Math.min(size * .86 / im.width, size * .86 / im.height), w = im.width * r, h = im.height * r; c.drawImage(im, x + (size - w) / 2, y0 + (size - h) / 2, w, h); }
+    c.strokeStyle = l.ok ? FG : LINE; c.lineWidth = l.ok ? 3 : 2; c.strokeRect(x + 1, y0 + 1, size - 2, size - 2);
+    c.fillStyle = l.ok ? OK : NO; c.font = `500 40px ${MONO}`; c.textAlign = "center";
+    c.fillText(l.ok ? "○" : "×", x + size / 2, y0 + size + 58); c.textAlign = "left";
+  });
+  // 바닥
+  c.fillStyle = LINE; c.fillRect(P, H - P - 90, W - P * 2, 2);
+  c.fillStyle = MUTED; c.font = `400 28px ${SANS}`; c.fillText("너도 맞혀볼래?", P, H - P - 30);
+  c.fillStyle = FG; c.font = `500 30px ${MONO}`; c.textAlign = "right"; c.fillText("pjm-archive.github.io/quiz", W - P, H - P - 30); c.textAlign = "left";
+  return new Promise(res => cv.toBlob(res, "image/png"));
+}
+
+async function shareResult(n, total) {
+  const btn = $("#share"), box = $("#shareBox");
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "이미지 만드는 중…";
+  let blob = null;
+  try { blob = await makeCard(n, total); } catch (e) {}
+  btn.disabled = false; btn.textContent = label;
+  const text = shareText(n, total);
+  const file = blob && new File([blob], `pjm-quiz-${n}of${total}.png`, { type: "image/png" });
+  if (file && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], text }); track("퀴즈 · 공유 (기기 공유)"); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  // 기기 공유를 못 쓰는 환경(PC, 앱 안 브라우저 등): 이미지 미리보기 + 저장/링크 복사/X
+  const url = blob ? URL.createObjectURL(blob) : "";
+  box.hidden = false;
+  box.innerHTML = `${url ? `<img src="${url}" alt="퀴즈 결과 카드"><p class="hint">이미지를 길게 누르거나 저장 버튼으로 받을 수 있어요.</p>
+    <a class="btn" id="shSave" href="${url}" download="${file.name}">이미지 저장</a>` : ""}
+    <button class="btn" id="shCopy">링크 복사</button>
+    <a class="btn" id="shX" href="https://x.com/intent/post?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">X에 올리기</a>`;
+  track("퀴즈 · 공유 (미리보기 열림)");
+  $("#shSave") && ($("#shSave").onclick = () => track("퀴즈 · 공유 (이미지 저장)"));
+  $("#shX").onclick = () => track("퀴즈 · 공유 (X)");
+  $("#shCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove();
+    }
+    $("#shCopy").textContent = "복사했어요"; track("퀴즈 · 공유 (링크 복사)");
+    setTimeout(() => { const b = $("#shCopy"); if (b) b.textContent = "링크 복사"; }, 1600);
+  };
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 // 퀴즈에서 아카이브로 넘어간 클릭 기록 (답 확인 화면 / 결과 화면)
